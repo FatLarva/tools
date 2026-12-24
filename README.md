@@ -24,6 +24,8 @@ This release adds the interactive Graphic Primitives sample, cutouts with Scene 
 
 Use `Tools.Optional<T>` on a serialized field to give it an explicit override checkbox.
 
+Enabling a compound value opens its foldout. The arrow collapses or expands the settings independently of the checkbox, including inside lists and nested inspectors.
+
 ```csharp
 [SerializeField] private Tools.Optional<Material> _material;
 

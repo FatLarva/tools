@@ -55,6 +55,11 @@ namespace Tools.Editor
             toggle.RegisterCallback<ChangeEvent<bool>>(change =>
             {
                 SetPresence(property, change.newValue, previous ??= new());
+                // An already bound UI Toolkit foldout keeps its own expansion state.
+                if (change.newValue && field.Q<Foldout>() is { } foldout && foldout.bindingPath == value?.propertyPath)
+                {
+                    foldout.value = true;
+                }
             }, TrickleDown.TrickleDown);
             row.RegisterCallback<DetachFromPanelEvent>(evt =>
             {
@@ -124,6 +129,10 @@ namespace Tools.Editor
                     var value = property.FindPropertyRelative("_value");
                     if (value != null)
                     {
+                        // Hierarchy mode places a foldout arrow in the preceding indent.
+                        // Give it a native gutter of its own, separate from the presence checkbox.
+                        using var gutter = new EditorGUI.IndentLevelScope(
+                            EditorGUIUtility.hierarchyMode && value.hasVisibleChildren ? 1 : 0);
                         EditorGUI.PropertyField(content, value, label, true);
                     }
                     else
@@ -176,6 +185,14 @@ namespace Tools.Editor
             }
             selection.SetIsDifferentCacheDirty();
             selection.Update();
+            if (present)
+            {
+                using var payload = property.FindPropertyRelative("_value");
+                if (payload is { hasVisibleChildren: true })
+                {
+                    payload.isExpanded = true;
+                }
+            }
         }
     }
 }
